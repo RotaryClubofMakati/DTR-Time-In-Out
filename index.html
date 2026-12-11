@@ -61,6 +61,16 @@ th{background:#f4f7fc;font-size:12px;text-transform:uppercase;letter-spacing:.04
 #installBar{display:none;background:#fff7e0;border-bottom:1px solid #f0d98a;padding:8px 20px;font-size:13px;align-items:center;gap:10px;justify-content:space-between}
 .hidden{display:none!important}
 header .who{font-size:12px;opacity:.9}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.mode{border:3px solid;background:#fff;border-radius:14px;padding:18px 8px;font-size:22px;font-weight:800;cursor:pointer;min-height:76px}
+.mode.in{border-color:var(--ok);color:#166534}.mode.out{border-color:#2563eb;color:#1d4ed8}
+.mode.in.on{background:#15803d;border-color:#15803d;color:#fff}.mode.out.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.mode:disabled{opacity:.55;cursor:wait}
+#modeHint{text-align:center;font-weight:600;margin-bottom:10px;padding:8px;border-radius:8px;background:#fff7e0}
+#modeHint.in{background:#dcfce7}#modeHint.out{background:#dbeafe}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stats div{background:#f1f5fb;border-radius:10px;padding:10px;text-align:center;font-size:12px;color:var(--muted)}
+.stats b{display:block;font-size:24px;color:var(--ink)}
 /* print layouts */
 .dtr-page{page-break-after:always;font-family:"Times New Roman",serif;color:#000;padding:4mm}
 .dtr-page:last-child{page-break-after:auto}
@@ -108,6 +118,11 @@ header .who{font-size:12px;opacity:.9}
     <div class="grid2">
       <div>
         <h2>Scan QR Code</h2>
+        <div class="modes">
+          <button class="mode in" id="modeIn" aria-pressed="false">TIME IN</button>
+          <button class="mode out" id="modeOut" aria-pressed="false">TIME OUT</button>
+        </div>
+        <div id="modeHint" role="status">👆 Tap TIME IN or TIME OUT first</div>
         <div id="reader"></div>
         <div class="row" style="margin-top:12px">
           <button class="btn" id="camStart">Start Camera</button>
@@ -121,8 +136,9 @@ header .who{font-size:12px;opacity:.9}
       </div>
       <div>
         <h2>Today's Log</h2>
+        <div class="stats"><div><b id="stIn">0</b>Timed in</div><div><b id="stStill">0</b>Not yet out</div><div><b id="stOut">0</b>Timed out</div></div>
         <div class="tblwrap"><table id="todayTbl"><thead><tr><th>Name</th><th>Time In</th><th>Time Out</th></tr></thead><tbody></tbody></table></div>
-        <p class="muted">First scan of the day = TIME IN, next scan = TIME OUT. A popup confirms every scan.</p>
+        <p class="muted">Tap TIME IN or TIME OUT, then scan. Each employee can record each one only once a day.</p>
       </div>
     </div>
   </section>
@@ -161,6 +177,16 @@ header .who{font-size:12px;opacity:.9}
       <input id="apiUrl" style="width:100%"></label></div>
     <div class="row"><button class="btn" id="saveUrl">Save URL</button><button class="btn sec" id="testUrl">Test connection</button><span id="conn" class="pill off">Not tested</span></div>
     <div class="row"><label>Company / Office name on printed DTR <input id="orgName" style="min-width:260px"></label><button class="btn sec" id="saveOrg">Save</button></div>
+    <h2 style="margin-top:28px">Passwords</h2>
+    <div style="display:grid;gap:10px;max-width:360px">
+      <label>Which one to change<br><select id="pwWhich" style="width:100%"><option value="admin">Admin PIN</option><option value="scanner">Scanner PIN</option><option value="del">Delete password</option></select></label>
+      <label>Your current Admin PIN<br><input id="pwAdmin" type="password" inputmode="numeric" autocomplete="off" style="width:100%"></label>
+      <label id="pwDelRow" class="hidden">Current delete password<br><input id="pwDel" type="password" autocomplete="off" style="width:100%"></label>
+      <label>New <span class="pwName">Admin PIN</span><br><input id="pwNew" type="password" inputmode="numeric" autocomplete="new-password" style="width:100%"></label>
+      <label>Type the new one again<br><input id="pwNew2" type="password" inputmode="numeric" autocomplete="new-password" style="width:100%"></label>
+      <button class="btn" id="pwSave">Change password</button>
+      <div class="muted">PINs are 4–12 digits. The delete password needs at least 4 characters.</div>
+    </div>
   </section>
 </main>
 
@@ -182,6 +208,7 @@ header .who{font-size:12px;opacity:.9}
   <div class="scanname" id="scanName"></div>
   <div class="scantime" id="scanTime"></div>
   <div class="muted" id="scanSub"></div>
+  <button class="btn" id="scanYes" style="margin-top:16px;display:none">Record TIME OUT only</button>
   <button class="btn" id="scanOk" style="margin-top:16px;min-width:140px">OK</button>
   <div class="muted" style="margin-top:8px;font-size:12px" id="scanAuto"></div>
 </div></div>
@@ -230,57 +257,93 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
 });
 
 /* ---------- scanner ---------- */
-$('#camStart').onclick=async()=>{
+let mode='', modePeriod='', backendOk=false, camOn=false, camStarting=false, hintAt=0;
+const period=()=>todayStr()+(Number(new Date().toLocaleString('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'}))<12?'am':'pm');
+function setMode(m){
+  mode=m;modePeriod=period();
+  [['#modeIn','in'],['#modeOut','out']].forEach(([s,v])=>{$(s).classList.toggle('on',m===v);$(s).setAttribute('aria-pressed',m===v);});
+  const H=$('#modeHint');H.className=m;
+  H.textContent=m?'Now recording: TIME '+m.toUpperCase()+' — scan the QR code':'👆 Tap TIME IN or TIME OUT first';
+}
+// Clear the choice at noon and at midnight so yesterday's or this morning's button is never reused
+setInterval(()=>{if(mode&&!busy&&modePeriod!==period())setMode('');},1000);
+$('#modeIn').onclick=()=>{setMode('in');startCamera();};
+$('#modeOut').onclick=()=>{setMode('out');startCamera();};
+async function startCamera(){
+  if(camOn||camStarting)return;
+  camStarting=true;
   try{
     scanner=scanner||new Html5Qrcode('reader');
     await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240}},onScan,()=>{});
-    $('#camStart').disabled=true;$('#camStop').disabled=false;
+    camOn=true;$('#camStart').disabled=true;$('#camStop').disabled=false;
   }catch(e){toast('Camera error: '+e);}
-};
-$('#camStop').onclick=async()=>{try{await scanner.stop();}catch(e){}$('#camStart').disabled=false;$('#camStop').disabled=true;};
+  camStarting=false;
+}
+async function stopCamera(){
+  try{if(scanner)await scanner.stop();}catch(e){}
+  camOn=false;$('#camStart').disabled=false;$('#camStop').disabled=true;
+}
+$('#camStart').onclick=startCamera;
+$('#camStop').onclick=stopCamera;
 function onScan(text){
   text=text.trim(); const now=Date.now();
-  if(busy||(text===lastText&&now-lastTime<4000))return;
-  lastText=text;lastTime=now;processScan(text);
+  // A card held in front of the camera counts once: it must be taken away for 3s before it can scan again
+  if(text===lastText&&now-lastTime<3000){lastTime=now;return;}
+  if(busy||!$('#tab-scan').classList.contains('active'))return;
+  if(!mode){if(now-hintAt>3000){hintAt=now;beep(false);toast('Tap TIME IN or TIME OUT first');}return;}
+  lastText=text;lastTime=now;processScan(text,mode);
 }
-$('#manualBtn').onclick=()=>{const v=$('#manualId').value.trim();if(v){processScan(v);$('#manualId').value='';}};
+$('#manualBtn').onclick=()=>{
+  const v=$('#manualId').value.trim();if(!v||busy)return;
+  if(!mode)return toast('Tap TIME IN or TIME OUT first');
+  $('#manualId').value='';processScan(v,mode);
+};
 $('#manualId').addEventListener('keydown',e=>{if(e.key==='Enter')$('#manualBtn').click();});
 let popTimer=null;
-function showScanPopup(kind,label,name,time,sub){
+function showScanPopup(kind,label,name,time,sub,onYes){
   const b=$('#scanBox');b.className='box scanbox '+kind;
   $('#scanLabel').textContent=label;$('#scanName').textContent=name||'';
   $('#scanTime').textContent=time||'';$('#scanSub').textContent=sub||'';
+  const y=$('#scanYes');y.style.display=onYes?'inline-block':'none';
+  y.onclick=onYes?()=>{closeScanPopup();onYes();}:null;
+  $('#scanOk').textContent=onYes?'Cancel':'OK';
   $('#scanModal').classList.add('show');
-  let n=kind==='in'||kind==='out'?4:6;
+  let n=onYes?15:(kind==='in'||kind==='out'?3:5);
   clearInterval(popTimer);
   const tick=()=>{$('#scanAuto').textContent='Closing in '+n+'s…';if(n--<=0)closeScanPopup();};
   tick();popTimer=setInterval(tick,1000);
 }
 function closeScanPopup(){
   clearInterval(popTimer);$('#scanModal').classList.remove('show');
-  lastTime=Date.now();busy=false; // scanning resumes only after the popup is closed
+  busy=false; // scanning resumes only after the popup is closed
 }
 $('#scanOk').onclick=closeScanPopup;
-async function processScan(id){
+async function processScan(id,m,force){
   busy=true;const R=$('#result');R.className='';R.innerHTML='<span class="muted">Saving…</span>';
+  $('#modeIn').disabled=$('#modeOut').disabled=true;
   try{
-    const r=await post('scan',{id});
-    const isIn=r.slot===0;
+    if(!backendOk)throw new Error('Backend is outdated. Deploy the new Code.gs, then reopen the app.');
+    const r=await post('scan',{id,mode:m,force:!!force});
     R.className='ok';
     R.innerHTML=`<div class="nm">${esc(r.employee.name)}</div><div class="ac">${esc(r.label)} — ${esc(f12(r.time))}</div><div class="muted">${esc(r.employee.id)} • ${esc(r.date)}</div>`;
     beep(true);loadToday();
-    showScanPopup(isIn?'in':'out',r.label,r.employee.name,f12(r.time),r.employee.id+' • '+r.date);
+    showScanPopup(r.slot===0?'in':'out',r.label+' ✓',r.employee.name,f12(r.time),r.employee.id+' • '+r.date);
   }catch(e){
-    const code=e.data&&e.data.code;
+    const d=e.data||{},name=(d.employee||{}).name;
     R.className='err';R.innerHTML=`<div class="nm">⚠ ${esc(e.message)}</div>`;beep(false);
-    if(code==='dup'||code==='done') showScanPopup('dup',code==='dup'?'ALREADY TIMED IN':'ALREADY TIMED OUT',(e.data.employee||{}).name,'',e.message);
-    else showScanPopup('err','NOT RECORDED','',  '',e.message);
+    if(d.code==='dup'||d.code==='done') showScanPopup('dup',d.code==='dup'?'ALREADY TIMED IN':'ALREADY TIMED OUT',name,f12(d.at),'Nothing was changed.');
+    else if(d.code==='noin') showScanPopup('dup','NO TIME IN',name,'','No TIME IN today. Record TIME OUT anyway?',()=>processScan(id,'out',true));
+    else showScanPopup('err','NOT RECORDED','','',e.message);
   }
+  $('#modeIn').disabled=$('#modeOut').disabled=false;
 }
 async function loadToday(){
   try{
     const {rows:list}=await get('today');
     const tb=$('#todayTbl tbody');
+    $('#stIn').textContent=list.filter(r=>r.timeIn).length;
+    $('#stStill').textContent=list.filter(r=>r.timeIn&&!r.timeOut).length;
+    $('#stOut').textContent=list.filter(r=>r.timeOut).length;
     tb.innerHTML=list.length?list.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(f12(r.timeIn))}</td><td>${esc(f12(r.timeOut))}</td></tr>`).join(''):'<tr><td colspan="3" class="muted">No logs yet today.</td></tr>';
   }catch(e){}
 }
@@ -410,7 +473,7 @@ $('#dPrint').onclick=()=>{
 
 /* ---------- settings ---------- */
 $('#apiUrl').value=API_URL;$('#orgName').value=ORG;
-$('#saveUrl').onclick=()=>{API_URL=$('#apiUrl').value.trim()||DEFAULT_URL;localStorage.setItem('dtr_api',API_URL);toast('URL saved');testConn();loadEmployees();};
+$('#saveUrl').onclick=()=>{API_URL=$('#apiUrl').value.trim()||DEFAULT_URL;localStorage.setItem('dtr_api',API_URL);toast('URL saved');testConn();loadEmployees();get('login').then(r=>backendOk=r.version>=2).catch(()=>backendOk=false);};
 $('#saveOrg').onclick=()=>{ORG=$('#orgName').value.trim();localStorage.setItem('dtr_org',ORG);toast('Saved');};
 $('#testUrl').onclick=testConn;
 async function testConn(){
@@ -418,6 +481,28 @@ async function testConn(){
   try{await get('ping');c.className='pill on';c.textContent='Connected';}
   catch(e){c.className='pill off';c.textContent='Failed';toast('Connection failed: '+e.message+' — redeploy the Apps Script as a Web App (Anyone).',5000);}
 }
+
+/* ---------- passwords ---------- */
+function pwForm(){
+  const w=$('#pwWhich').value,del=w==='del';
+  $('#pwDelRow').classList.toggle('hidden',!del);
+  $('.pwName').textContent=$('#pwWhich').selectedOptions[0].text;
+  ['#pwNew','#pwNew2'].forEach(s=>$(s).inputMode=del?'text':'numeric');
+  ['#pwAdmin','#pwDel','#pwNew','#pwNew2'].forEach(s=>$(s).value='');
+}
+$('#pwWhich').onchange=pwForm;
+$('#pwSave').onclick=async()=>{
+  const which=$('#pwWhich').value,newValue=$('#pwNew').value.trim(),currentPin=$('#pwAdmin').value.trim();
+  if(!currentPin||!newValue)return toast('Fill in all the boxes');
+  if(newValue!==$('#pwNew2').value.trim())return toast('The two new entries do not match');
+  const btn=$('#pwSave');btn.disabled=true;
+  try{
+    await post('changePassword',{which,newValue,currentPin,currentDelete:$('#pwDel').value.trim()});
+    if(which==='admin'){PIN=newValue;localStorage.setItem('dtr_pin',PIN);} // stay signed in on this device
+    toast($('#pwWhich').selectedOptions[0].text+' changed',4000);pwForm();
+  }catch(e){toast(e.message==='Unknown action'?'Deploy the new Code.gs first':e.message,4000);}
+  btn.disabled=false;
+};
 
 /* ---------- login / roles ---------- */
 function needLogin(msg){
@@ -428,12 +513,13 @@ async function doLogin(pin,silent){
   PIN=pin;
   try{
     const r=await get('login');
-    ROLE=r.role;localStorage.setItem('dtr_pin',PIN);
+    ROLE=r.role;backendOk=r.version>=2;setMode('');localStorage.setItem('dtr_pin',PIN);
     $('#login').classList.remove('show');
     $('#roleLbl').textContent=ROLE==='admin'?'Admin':'Scanner';
     document.querySelectorAll('.adm').forEach(b=>b.classList.toggle('hidden',ROLE!=='admin'));
     document.querySelector('nav button[data-tab="scan"]').click();
     startApp();
+    if(!backendOk)toast('Backend is outdated: deploy the new Code.gs before scanning.',8000);
   }catch(e){
     if(!silent){$('#loginErr').textContent=e.message==='Not signed in'?'Wrong PIN':e.message;}
     PIN='';
@@ -441,7 +527,7 @@ async function doLogin(pin,silent){
 }
 $('#loginBtn').onclick=()=>doLogin($('#pinInput').value.trim());
 $('#pinInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#loginBtn').click();});
-$('#logout').onclick=async e=>{e.preventDefault();try{if(scanner)await scanner.stop();}catch(_){}$('#camStart').disabled=false;$('#camStop').disabled=true;needLogin('');};
+$('#logout').onclick=async e=>{e.preventDefault();await stopCamera();setMode('');pwForm();needLogin('');};
 function startApp(){ if(ROLE==='admin'){testConn();loadEmployees();} loadToday(); }
 
 /* ---------- PWA ---------- */
