@@ -7,6 +7,12 @@ Files: `index.html` (app) · `manifest.json` + `sw.js` + `icon-*.png` (phone ins
 2. Show the QR code. The button stays selected for the next person, and clears at noon and midnight.
 3. A second TIME IN or TIME OUT on the same day is refused and nothing changes.
 
+## Editing an employee
+Admin > Employees > **Edit**. You can change the employee ID/number, name and position.
+The printed QR card keeps working: each card holds a permanent QR code (the `QR` column in the Employees sheet),
+which does not change when you edit the ID. Past DTR records are updated to the new ID and name.
+If the ID was changed, the Employees list shows "QR card: …" under it. Do not edit the `QR` column by hand.
+
 ## Changing passwords
 Sign in as admin > Settings > Passwords. A scanner phone using an old Scanner PIN is asked to sign in again on its next action.
 Forgot one? In the Apps Script editor, choose `resetPasswords` and click Run. All three return to the values at the top of `Code.gs`.

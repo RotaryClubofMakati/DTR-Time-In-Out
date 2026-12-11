@@ -196,6 +196,16 @@ header .who{font-size:12px;opacity:.9}
   <div class="muted" id="qrId"></div>
   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="qrPrint">🖨 Print ID</button><button class="btn sec" id="qrSave">⬇ Save image</button><button class="btn sec" id="qrClose">Close</button></div>
 </div></div>
+<div class="modal" id="editModal"><div class="box" style="text-align:left">
+  <div style="font-weight:700;font-size:18px;margin-bottom:12px;text-align:center">✏️ Edit employee</div>
+  <div style="display:grid;gap:10px">
+    <label>Employee ID / number<br><input id="edId" autocomplete="off" style="width:100%"></label>
+    <label>Full name<br><input id="edName" autocomplete="off" style="width:100%"></label>
+    <label>Position / Department<br><input id="edPos" autocomplete="off" style="width:100%"></label>
+  </div>
+  <div class="muted" style="margin-top:10px">Their printed QR card keeps working, so you don't need to print a new one. Past DTR records are updated to the new ID and name.</div>
+  <div class="row" style="justify-content:center;margin:14px 0 0"><button class="btn" id="edSave">Save changes</button><button class="btn sec" id="edCancel">Cancel</button></div>
+</div></div>
 <div class="modal" id="delModal"><div class="box">
   <div style="font-size:34px">🗑</div>
   <div style="font-weight:700;font-size:18px;margin:6px 0" id="delTitle">Remove employee?</div>
@@ -352,8 +362,9 @@ async function loadToday(){
 async function loadEmployees(){
   try{
     employees=(await get('employees')).employees;
-    $('#empTbl tbody').innerHTML=employees.length?employees.map(e=>`<tr><td>${esc(e.id)}</td><td>${esc(e.name)}</td><td>${esc(e.position)}</td>
-      <td><button class="btn sm sec" onclick="showQR('${esc(e.id)}')">QR</button> <button class="btn sm red" onclick="removeEmp('${esc(e.id)}')">Remove</button></td></tr>`).join(''):'<tr><td colspan="4" class="muted">No employees yet.</td></tr>';
+    employees.forEach(e=>{e.qr=e.qr||e.id;});
+    $('#empTbl tbody').innerHTML=employees.length?employees.map((e,i)=>`<tr><td>${esc(e.id)}${e.qr!==e.id?`<div class="muted" style="font-size:11px">QR card: ${esc(e.qr)}</div>`:''}</td><td>${esc(e.name)}</td><td>${esc(e.position)}</td>
+      <td><button class="btn sm" data-act="edit" data-i="${i}">Edit</button> <button class="btn sm sec" data-act="qr" data-i="${i}">QR</button> <button class="btn sm red" data-act="del" data-i="${i}">Remove</button></td></tr>`).join(''):'<tr><td colspan="4" class="muted">No employees yet.</td></tr>';
     $('#empCount').textContent=employees.length+' employee(s)';
     const cur=$('#dEmp').value;
     $('#dEmp').innerHTML='<option value="">All employees</option>'+employees.map(e=>`<option value="${esc(e.id)}">${esc(e.name)} (${esc(e.id)})</option>`).join('');
@@ -369,6 +380,42 @@ $('#addEmp').onclick=async()=>{
     await loadEmployees();showQR(r.employee.id);
   }catch(e){toast(e.message,4000);}
 };
+$('#empTbl').addEventListener('click',ev=>{
+  const b=ev.target.closest('button[data-act]');if(!b)return;
+  const e=employees[+b.dataset.i];if(!e)return;
+  if(b.dataset.act==='edit')openEdit(e.id);
+  else if(b.dataset.act==='qr')showQR(e.id);
+  else removeEmp(e.id);
+});
+
+/* edit employee: the QR code stays the same, so no new card is needed */
+let editId=null;
+function openEdit(id){
+  const e=employees.find(x=>x.id===id);if(!e)return;editId=id;
+  $('#edId').value=e.id;$('#edName').value=e.name;$('#edPos').value=e.position||'';
+  $('#editModal').classList.add('show');setTimeout(()=>$('#edName').focus(),100);
+}
+$('#edCancel').onclick=()=>{$('#editModal').classList.remove('show');editId=null;};
+['#edId','#edName','#edPos'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')$('#edSave').click();}));
+$('#edSave').onclick=async()=>{
+  if(!editId)return;
+  const id=$('#edId').value.trim(),name=$('#edName').value.trim(),position=$('#edPos').value.trim();
+  if(!id)return toast('Enter the employee ID');
+  if(!name)return toast('Enter a name');
+  const btn=$('#edSave');btn.disabled=true;
+  try{
+    const r=await post('editEmployee',{oldId:editId,id,name,position});
+    const wasPicked=$('#dEmp').value===editId;
+    $('#editModal').classList.remove('show');editId=null;
+    toast('Saved '+r.employee.name+' ('+r.employee.id+')'+(r.dtrRowsUpdated?' • '+r.dtrRowsUpdated+' DTR record(s) updated':''),4000);
+    await loadEmployees();
+    if(wasPicked)$('#dEmp').value=r.employee.id;
+    loadToday();
+    if(dtrRows.length)loadDTR();
+  }catch(e){toast(e.message==='Unknown action'?'Deploy the new Code.gs first':e.message,4000);}
+  btn.disabled=false;
+};
+
 let delJob=null;
 function openDel(title,note,job){
   delJob=job;$('#delTitle').textContent=title;$('#delNote').textContent=note;
@@ -399,7 +446,7 @@ function makeQR(el,text,size){el.innerHTML='';new QRCode(el,{text,width:size,hei
 let qrCur=null;
 function showQR(id){
   const e=employees.find(x=>x.id===id);if(!e)return;qrCur=e;
-  makeQR($('#qrBig'),e.id,200);$('#qrName').textContent=e.name;$('#qrId').textContent=e.id+(e.position?' • '+e.position:'');
+  makeQR($('#qrBig'),e.qr||e.id,200);$('#qrName').textContent=e.name;$('#qrId').textContent=e.id+(e.position?' • '+e.position:'');
   $('#qrModal').classList.add('show');
 }
 $('#qrClose').onclick=()=>$('#qrModal').classList.remove('show');
@@ -407,7 +454,7 @@ function printCards(list){
   const pa=$('#printArea');pa.innerHTML='<div class="cards"></div>';const wrap=pa.firstChild;
   list.forEach(e=>{const c=document.createElement('div');c.className='card';const q=document.createElement('div');c.appendChild(q);
     c.insertAdjacentHTML('beforeend',`<div class="n">${esc(e.name)}</div><div class="i">${esc(e.id)}${e.position?' • '+esc(e.position):''}</div>`);
-    wrap.appendChild(c);makeQR(q,e.id,140);});
+    wrap.appendChild(c);makeQR(q,e.qr||e.id,140);});
   setTimeout(()=>window.print(),400);
 }
 $('#qrPrint').onclick=()=>qrCur&&printCards([qrCur]);
