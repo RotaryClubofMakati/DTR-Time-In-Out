@@ -86,6 +86,56 @@ header .who{font-size:12px;opacity:.9}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm}
 .card{border:1px dashed #555;padding:8px;text-align:center;font-family:Arial,sans-serif;page-break-inside:avoid}
 .card .n{font-weight:700;font-size:14px;margin-top:4px}.card .i{font-size:12px;color:#333}
+/* photo + portfolio */
+#editModal .box{max-width:480px;max-height:92vh;overflow-y:auto}
+.edPh{display:flex;gap:14px;align-items:center;margin:0 0 14px}
+.avs{width:76px;height:76px;border-radius:50%;background:#1a5fd0;color:#fff;font-weight:800;font-size:26px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.avs img,#profile .av img{width:100%;height:100%;object-fit:cover}
+.sect{font-weight:700;margin:18px 0 8px;font-size:15px}
+.docs{display:grid;gap:8px}
+.doc{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px}
+.doc img,.doc .ph{width:64px;height:48px;object-fit:cover;border-radius:6px;background:#eef2f8;cursor:pointer;flex:none}
+.doc .t{flex:1;min-width:0;font-size:13px;font-weight:600;word-break:break-word}
+.doc select{padding:5px 6px;font-size:12px}
+.warnbox{background:#fff7e0;border-radius:8px;padding:8px 10px;font-size:12px;color:#7a5300;margin-top:8px}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;text-align:left}
+.gal figure{margin:0}.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#eef2f8;cursor:pointer;display:block}
+.gal figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+#viewModal{z-index:120}#viewModal .vb{max-width:96vw;text-align:center}
+#viewModal img{max-width:100%;max-height:82vh;border-radius:8px;background:#fff}
+#viewModal .vc{color:#fff;margin-top:8px;font-weight:600}
+.lnk{display:grid;grid-template-columns:120px 1fr auto;gap:6px}
+.lnk select,.lnk input{min-width:0;width:100%}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px}.chk input{margin-top:3px}
+#profile .links{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+#profile .links a{display:inline-block;padding:8px 14px;border-radius:99px;background:#e9eef7;color:#1a3f8a;text-decoration:none;font-weight:600;font-size:13px}
+#profile .emg{margin-top:18px;background:#fdeceb;border:1px solid #f5b5b0;border-radius:12px;padding:12px;text-align:left}
+#profile .emg .h{color:#b91c1c;font-weight:800;font-size:12px;letter-spacing:.06em}
+#profile .emg .n{font-weight:700;margin-top:4px}#profile .emg .r{color:var(--muted);font-size:13px}
+#profile .emg a.call{display:block;margin-top:10px;background:#dc2626;color:#fff;text-align:center;padding:10px;border-radius:10px;font-weight:700;text-decoration:none}
+.brand{display:flex;align-items:center;gap:12px}
+.hlogo{background:#fff;border-radius:10px;padding:5px 10px;display:flex}.hlogo img{height:34px;display:block}
+@media(max-width:520px){.hlogo img{height:26px}header h1{font-size:16px}}
+.lglogo{width:230px;max-width:80%;display:block;margin:0 auto 6px}
+#profile .plogo{background:#fff;border-radius:14px;padding:12px 18px;margin:0 auto 16px;width:max-content;max-width:100%;box-shadow:0 4px 14px rgba(10,30,70,.15)}
+#profile .plogo img{height:56px;max-width:100%;display:block}
+#profile .pe{color:#1a5fd0;font-weight:700;font-size:15px;margin-top:6px}
+.card img.cl{height:22px;display:block;margin:0 auto 4px}
+.card .e{font-size:11px;color:#1a3f8a;font-weight:600}
+.dtr-page img.dl{height:40px;display:block;margin:0 auto 6px}
+/* public profile (opened by a phone camera) */
+body.pmode header,body.pmode nav,body.pmode main,body.pmode #login,body.pmode #installBar{display:none!important}
+body.pmode{background:linear-gradient(160deg,#123f94,#1a5fd0 60%,#f3f6fb 60%);min-height:100vh}
+#profile{display:none;max-width:380px;margin:0 auto;padding:28px 16px}
+body.pmode #profile{display:block}
+#profile .org{color:#fff;text-align:center;font-weight:700;letter-spacing:.06em;font-size:15px;margin-bottom:16px;min-height:20px}
+#profile .pcard{background:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(10,30,70,.2);padding:28px 20px;text-align:center}
+#profile .av{overflow:hidden;width:96px;height:96px;border-radius:50%;background:#1a5fd0;color:#fff;font-size:36px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+#profile .pn{font-size:24px;font-weight:800}#profile .pp{color:var(--muted);font-size:15px;margin-top:4px}
+#profile dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;text-align:left;margin:20px 0 0;font-size:14px}
+#profile dt{color:var(--muted)}#profile dd{margin:0;font-weight:600}
+#profile .badge{display:inline-block;margin-top:18px;padding:6px 14px;border-radius:99px;font-weight:700;font-size:13px}
+#profile .badge.ok{background:#dcfce7;color:#166534}#profile .badge.bad{background:#fee2e2;color:#991b1b}
 @media print{
   @page{size:A4;margin:10mm}
   body{background:#fff}
@@ -96,14 +146,14 @@ header .who{font-size:12px;opacity:.9}
 </head>
 <body>
 <div id="login"><div class="box">
-  <div style="font-size:42px">📋</div><h2>QR DTR System</h2><div class="muted">Enter your PIN to continue</div>
+  <img src="logo.png" alt="Rotary Club of Makati" class="lglogo"><h2>QR DTR System</h2><div class="muted">Enter your PIN to continue</div>
   <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••">
   <div class="err" id="loginErr"></div>
   <button class="btn" id="loginBtn" style="width:100%">Sign in</button>
 </div></div>
 <div id="installBar"><span>📲 Install this app on your phone for quick access.</span><span><button class="btn sm" id="installBtn">Install</button> <button class="btn sm sec" id="installX">Later</button></span></div>
 <header>
-  <h1>📋 QR DTR System</h1>
+  <div class="brand"><span class="hlogo"><img src="logo.png" alt="Rotary Club of Makati"></span><h1>QR DTR System</h1></div>
   <div class="clock"><b id="clock">--:--:--</b><span id="dateLbl"></span><div class="who"><span id="roleLbl"></span> <a href="#" id="logout" style="color:#fff">Sign out</a></div></div>
 </header>
 <nav>
@@ -149,11 +199,13 @@ header .who{font-size:12px;opacity:.9}
     <div class="row">
       <input id="eName" placeholder="Full name *" style="flex:2;min-width:180px">
       <input id="ePos" placeholder="Position / Department" style="flex:2;min-width:160px">
+      <input id="eEmp" placeholder="Employer / Company" list="employers" style="flex:2;min-width:160px">
       <input id="eId" placeholder="ID (optional, auto)" style="flex:1;min-width:120px">
       <button class="btn" id="addEmp">+ Add Employee</button>
     </div>
     <div class="row"><button class="btn sec" id="printAllQR">🖨 Print all QR ID cards</button><span class="muted" id="empCount"></span></div>
-    <div class="tblwrap"><table id="empTbl"><thead><tr><th>ID</th><th>Name</th><th>Position</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+    <div class="tblwrap"><datalist id="employers"></datalist>
+    <table id="empTbl"><thead><tr><th>ID</th><th>Name</th><th>Position</th><th>Employer</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
   </section>
 
   <!-- DTR -->
@@ -194,18 +246,46 @@ header .who{font-size:12px;opacity:.9}
   <div class="qrbox" id="qrBig"></div>
   <div style="font-weight:700;font-size:18px;margin-top:8px" id="qrName"></div>
   <div class="muted" id="qrId"></div>
+  <div class="muted" style="font-size:12px;margin-top:6px">Scan with any phone camera to open the profile. The DTR scanner uses the same code.</div>
   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="qrPrint">🖨 Print ID</button><button class="btn sec" id="qrSave">⬇ Save image</button><button class="btn sec" id="qrClose">Close</button></div>
 </div></div>
 <div class="modal" id="editModal"><div class="box" style="text-align:left">
   <div style="font-weight:700;font-size:18px;margin-bottom:12px;text-align:center">✏️ Edit employee</div>
+  <div class="edPh">
+    <div class="avs" id="edPhoto"></div>
+    <div><div style="font-weight:600;margin-bottom:6px">Profile photo</div>
+      <button class="btn sm" id="edPhotoBtn">📷 Change photo</button> <button class="btn sm sec" id="edPhotoDel">Remove</button>
+      <input type="file" id="edPhotoIn" accept="image/*" hidden>
+      <div class="muted" style="font-size:12px;margin-top:4px">Shown on the profile page.</div></div>
+  </div>
   <div style="display:grid;gap:10px">
     <label>Employee ID / number<br><input id="edId" autocomplete="off" style="width:100%"></label>
     <label>Full name<br><input id="edName" autocomplete="off" style="width:100%"></label>
     <label>Position / Department<br><input id="edPos" autocomplete="off" style="width:100%"></label>
+    <label>Employer / Company<br><input id="edEmp" list="employers" autocomplete="off" maxlength="120" style="width:100%"></label>
+    <div class="sect" style="margin:8px 0 0">🔗 Social media / links</div>
+    <div id="edLinks" style="display:grid;gap:6px"></div>
+    <button class="btn sm sec" id="edLinkAdd" style="justify-self:start">+ Add link</button>
+    <div class="muted" style="font-size:12px">Links are shown on the profile page.</div>
+    <div class="sect" style="margin:8px 0 0">🚨 Emergency contact</div>
+    <input id="emName" placeholder="Contact person's name" maxlength="80" autocomplete="off">
+    <input id="emRel" placeholder="Relationship (e.g. Mother, Spouse)" maxlength="40" autocomplete="off">
+    <input id="emPhone" type="tel" placeholder="Phone number (e.g. 0917 123 4567)" maxlength="30" autocomplete="off">
+    <label class="chk"><input type="checkbox" id="emShow"><span>Show on profile page, so whoever finds the card can call this person<br><span class="muted" style="font-size:12px">If not ticked, only admins can see it.</span></span></label>
   </div>
   <div class="muted" style="margin-top:10px">Their printed QR card keeps working, so you don't need to print a new one. Past DTR records are updated to the new ID and name.</div>
-  <div class="row" style="justify-content:center;margin:14px 0 0"><button class="btn" id="edSave">Save changes</button><button class="btn sec" id="edCancel">Cancel</button></div>
+  <div class="row" style="justify-content:center;margin:14px 0 0"><button class="btn" id="edSave">Save changes</button><button class="btn sec" id="edCancel">Close</button></div>
+  <div class="sect">📁 Portfolio / documents</div>
+  <div class="docs" id="edDocs"></div>
+  <div style="display:grid;gap:8px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
+    <input id="docTitle" placeholder="Title (e.g. Company ID – front)" maxlength="80">
+    <div class="row" style="margin:0"><select id="docVis" style="flex:1"><option value="private">🔒 Private – admins only</option><option value="public">🌐 Public – shown on profile</option></select>
+      <button class="btn" id="docBtn">+ Add image</button></div>
+    <input type="file" id="docIn" accept="image/*" hidden>
+  </div>
+  <div class="warnbox">⚠ Anyone who scans the card can see the photo and Public items. Keep government IDs, contact details and personal documents <b>Private</b>.</div>
 </div></div>
+<div class="modal" id="viewModal"><div class="vb"><img id="viewImg" alt=""><div class="vc" id="viewCap"></div><div class="muted" style="color:#dfe7f5">Tap anywhere to close</div></div></div>
 <div class="modal" id="delModal"><div class="box">
   <div style="font-size:34px">🗑</div>
   <div style="font-weight:700;font-size:18px;margin:6px 0" id="delTitle">Remove employee?</div>
@@ -222,6 +302,7 @@ header .who{font-size:12px;opacity:.9}
   <button class="btn" id="scanOk" style="margin-top:16px;min-width:140px">OK</button>
   <div class="muted" style="margin-top:8px;font-size:12px" id="scanAuto"></div>
 </div></div>
+<div id="profile"><div class="plogo"><img src="logo.png" alt="Rotary Club of Makati"></div><div class="pcard" id="pCard"><div class="muted">Loading…</div></div></div>
 <div id="toast"></div>
 <div id="printArea"></div>
 
@@ -363,8 +444,9 @@ async function loadEmployees(){
   try{
     employees=(await get('employees')).employees;
     employees.forEach(e=>{e.qr=e.qr||e.id;});
-    $('#empTbl tbody').innerHTML=employees.length?employees.map((e,i)=>`<tr><td>${esc(e.id)}${e.qr!==e.id?`<div class="muted" style="font-size:11px">QR card: ${esc(e.qr)}</div>`:''}</td><td>${esc(e.name)}</td><td>${esc(e.position)}</td>
-      <td><button class="btn sm" data-act="edit" data-i="${i}">Edit</button> <button class="btn sm sec" data-act="qr" data-i="${i}">QR</button> <button class="btn sm red" data-act="del" data-i="${i}">Remove</button></td></tr>`).join(''):'<tr><td colspan="4" class="muted">No employees yet.</td></tr>';
+    $('#empTbl tbody').innerHTML=employees.length?employees.map((e,i)=>`<tr><td>${esc(e.id)}</td><td>${esc(e.name)}</td><td>${esc(e.position)}</td><td>${esc(e.employer||'')}</td>
+      <td><button class="btn sm" data-act="edit" data-i="${i}">Edit</button> <button class="btn sm sec" data-act="qr" data-i="${i}">QR</button> <button class="btn sm red" data-act="del" data-i="${i}">Remove</button></td></tr>`).join(''):'<tr><td colspan="5" class="muted">No employees yet.</td></tr>';
+    $('#employers').innerHTML=[...new Set(employees.map(e=>e.employer).filter(Boolean))].sort().map(x=>`<option value="${esc(x)}">`).join('');
     $('#empCount').textContent=employees.length+' employee(s)';
     const cur=$('#dEmp').value;
     $('#dEmp').innerHTML='<option value="">All employees</option>'+employees.map(e=>`<option value="${esc(e.id)}">${esc(e.name)} (${esc(e.id)})</option>`).join('');
@@ -374,7 +456,7 @@ async function loadEmployees(){
 $('#addEmp').onclick=async()=>{
   const name=$('#eName').value.trim();if(!name)return toast('Enter a name');
   try{
-    const r=await post('addEmployee',{name,position:$('#ePos').value.trim(),id:$('#eId').value.trim()});
+    const r=await post('addEmployee',{name,position:$('#ePos').value.trim(),employer:$('#eEmp').value.trim(),id:$('#eId').value.trim()});
     toast('Added '+r.employee.name+' ('+r.employee.id+')');
     $('#eName').value=$('#ePos').value=$('#eId').value='';
     await loadEmployees();showQR(r.employee.id);
@@ -393,10 +475,113 @@ let editId=null;
 function openEdit(id){
   const e=employees.find(x=>x.id===id);if(!e)return;editId=id;
   $('#edId').value=e.id;$('#edName').value=e.name;$('#edPos').value=e.position||'';
-  $('#editModal').classList.add('show');setTimeout(()=>$('#edName').focus(),100);
+  $('#edEmp').value=e.employer||'';
+  renderLinks(e.links||[]);
+  const em=e.emergency||{};
+  $('#emName').value=em.name||'';$('#emRel').value=em.relation||'';$('#emPhone').value=em.phone||'';$('#emShow').checked=!!em.show;
+  $('#docTitle').value='';$('#docVis').value='private';
+  $('#editModal').classList.add('show');
+  loadEdFiles();
 }
 $('#edCancel').onclick=()=>{$('#editModal').classList.remove('show');editId=null;};
-['#edId','#edName','#edPos'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')$('#edSave').click();}));
+
+/* ---------- photo + portfolio ---------- */
+const fileCache=new Map();
+const initials=n=>String(n||'').split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+async function fileSrc(f,k){
+  if(fileCache.has(f))return fileCache.get(f);
+  let j;
+  if(k){const u=new URL(API_URL);u.searchParams.set('action','file');u.searchParams.set('k',k);u.searchParams.set('f',f);
+    j=await (await fetch(u)).json();if(!j.ok)throw new Error(j.error);}
+  else j=await get('file',{f});
+  fileCache.set(f,j.data);return j.data;
+}
+function viewImg(src,cap){$('#viewImg').src=src;$('#viewCap').textContent=cap||'';$('#viewModal').classList.add('show');}
+$('#viewModal').onclick=()=>$('#viewModal').classList.remove('show');
+// Make the picture smaller before upload (faster, and fits Apps Script limits)
+function shrink(file,max,q){
+  return new Promise((res,rej)=>{
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+      const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q));
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('Cannot open this file. Please choose a JPG or PNG photo.'));};
+    img.src=url;
+  });
+}
+let edFiles=[],uploading=false;
+async function loadEdFiles(){
+  const id=editId;
+  const e=employees.find(x=>x.id===id);$('#edPhoto').textContent=initials(e&&e.name);$('#edPhotoDel').classList.add('hidden');
+  $('#edDocs').innerHTML='<div class="muted">Loading…</div>';
+  try{const j=await get('files',{id});if(editId!==id)return;edFiles=j.files;renderEdFiles();}
+  catch(err){$('#edDocs').innerHTML='<div class="muted">'+esc(err.message==='Unknown action'?'Deploy the new Code.gs first.':err.message)+'</div>';}
+}
+function renderEdFiles(){
+  const id=editId,ph=edFiles.find(x=>x.kind==='photo');
+  $('#edPhotoDel').classList.toggle('hidden',!ph);
+  if(ph)fileSrc(ph.f).then(s=>{if(editId===id)$('#edPhoto').innerHTML=`<img src="${s}" alt="">`;}).catch(()=>{});
+  const docs=edFiles.filter(x=>x.kind==='doc');
+  $('#edDocs').innerHTML=docs.length?docs.map(d=>`<div class="doc" data-f="${esc(d.f)}"><div class="ph"></div><div class="t">${esc(d.title)}</div>
+    <select data-act="vis"><option value="private"${d.vis==='private'?' selected':''}>🔒 Private</option><option value="public"${d.vis==='public'?' selected':''}>🌐 Public</option></select>
+    <button class="btn sm red" data-act="del" title="Delete">✕</button></div>`).join(''):'<div class="muted">No documents yet.</div>';
+  docs.forEach(d=>fileSrc(d.f).then(s=>{
+    const el=[...$('#edDocs').querySelectorAll('.doc')].find(x=>x.dataset.f===d.f);
+    if(el)el.querySelector('.ph,img').outerHTML=`<img src="${s}" alt="" data-act="view">`;
+  }).catch(()=>{}));
+}
+async function upload(file,opts,btn){
+  if(!file||uploading||!editId)return;
+  uploading=true;btn.disabled=true;const old=btn.textContent;btn.textContent='Uploading…';
+  try{
+    const data=await shrink(file,opts.kind==='photo'?700:1800,.85);
+    await post('uploadFile',{id:editId,data,...opts});
+    toast(opts.kind==='photo'?'Photo saved':'Added to portfolio');
+    if(opts.kind!=='photo')$('#docTitle').value='';
+    await loadEdFiles();
+  }catch(e){toast(e.message==='Unknown action'?'Deploy the new Code.gs first':e.message,5000);}
+  uploading=false;btn.disabled=false;btn.textContent=old;
+}
+$('#edPhotoBtn').onclick=()=>$('#edPhotoIn').click();
+$('#edPhotoIn').onchange=e=>{const f=e.target.files[0];e.target.value='';upload(f,{kind:'photo'},$('#edPhotoBtn'));};
+$('#edPhotoDel').onclick=async()=>{
+  const ph=edFiles.find(x=>x.kind==='photo');if(!ph||!confirm('Remove the profile photo?'))return;
+  try{await post('deleteFile',{f:ph.f});toast('Photo removed');loadEdFiles();}catch(e){toast(e.message,4000);}
+};
+$('#docBtn').onclick=()=>{if(!$('#docTitle').value.trim())return toast('Type a title first');$('#docIn').click();};
+$('#docIn').onchange=e=>{const f=e.target.files[0];e.target.value='';upload(f,{kind:'doc',title:$('#docTitle').value.trim(),visibility:$('#docVis').value},$('#docBtn'));};
+$('#edDocs').addEventListener('click',async ev=>{
+  const el=ev.target.closest('[data-act]'),row=ev.target.closest('.doc');if(!el||!row)return;
+  const d=edFiles.find(x=>x.f===row.dataset.f);if(!d)return;
+  if(el.dataset.act==='view')viewImg(el.src,d.title);
+  if(el.dataset.act==='del'){
+    if(!confirm('Delete "'+d.title+'"?'))return;
+    try{await post('deleteFile',{f:d.f});toast('Deleted');loadEdFiles();}catch(e){toast(e.message,4000);}
+  }
+});
+$('#edDocs').addEventListener('change',async ev=>{
+  const row=ev.target.closest('.doc');if(!row||ev.target.dataset.act!=='vis')return;
+  const v=ev.target.value;
+  try{await post('updateFile',{f:row.dataset.f,visibility:v});const d=edFiles.find(x=>x.f===row.dataset.f);if(d)d.vis=v;
+    toast(v==='public'?'Now shown on the profile':'Now private (admins only)');}
+  catch(e){toast(e.message,4000);loadEdFiles();}
+});
+const LINK_TYPES=['Facebook','Instagram','TikTok','LinkedIn','X / Twitter','YouTube','Website','Other'];
+function linkRow(l={}){
+  const d=document.createElement('div');d.className='lnk';
+  d.innerHTML=`<select>${LINK_TYPES.map(t=>`<option${t===(l.type||'Facebook')?' selected':''}>${esc(t)}</option>`).join('')}</select>
+    <input type="url" placeholder="https://facebook.com/username" value="${esc(l.url||'')}" autocomplete="off">
+    <button class="btn sm red" title="Remove link">✕</button>`;
+  d.querySelector('button').onclick=()=>d.remove();
+  $('#edLinks').appendChild(d);return d;
+}
+function renderLinks(list){$('#edLinks').innerHTML='';list.forEach(linkRow);}
+$('#edLinkAdd').onclick=()=>{if($('#edLinks').children.length>=10)return toast('Up to 10 links');linkRow().querySelector('input').focus();};
+const readLinks=()=>[...$('#edLinks').children].map(d=>({type:d.querySelector('select').value,url:d.querySelector('input').value.trim()})).filter(l=>l.url);
+['#edId','#edName','#edPos','#edEmp'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')$('#edSave').click();}));
 $('#edSave').onclick=async()=>{
   if(!editId)return;
   const id=$('#edId').value.trim(),name=$('#edName').value.trim(),position=$('#edPos').value.trim();
@@ -404,7 +589,8 @@ $('#edSave').onclick=async()=>{
   if(!name)return toast('Enter a name');
   const btn=$('#edSave');btn.disabled=true;
   try{
-    const r=await post('editEmployee',{oldId:editId,id,name,position});
+    const emergency={name:$('#emName').value.trim(),relation:$('#emRel').value.trim(),phone:$('#emPhone').value.trim(),show:$('#emShow').checked};
+    const r=await post('editEmployee',{oldId:editId,id,name,position,employer:$('#edEmp').value.trim(),links:readLinks(),emergency});
     const wasPicked=$('#dEmp').value===editId;
     $('#editModal').classList.remove('show');editId=null;
     toast('Saved '+r.employee.name+' ('+r.employee.id+')'+(r.dtrRowsUpdated?' • '+r.dtrRowsUpdated+' DTR record(s) updated':''),4000);
@@ -443,18 +629,23 @@ $('#delOk').onclick=async()=>{
   }catch(err){toast(err.message,4000);$('#delPin').value='';$('#delPin').focus();}
 };
 function makeQR(el,text,size){el.innerHTML='';new QRCode(el,{text,width:size,height:size,correctLevel:QRCode.CorrectLevel.M});}
+// What goes inside the card: a link to this app's profile page (opens on any phone camera).
+// The DTR scanner reads the same link. Falls back to the plain code if the app isn't on a website.
+const APP_LINK=location.href.split(/[?#]/)[0];
+function cardText(e){return e.token&&/^https?:$/.test(location.protocol)?APP_LINK+'?k='+e.token:(e.qr||e.id);}
 let qrCur=null;
 function showQR(id){
   const e=employees.find(x=>x.id===id);if(!e)return;qrCur=e;
-  makeQR($('#qrBig'),e.qr||e.id,200);$('#qrName').textContent=e.name;$('#qrId').textContent=e.id+(e.position?' • '+e.position:'');
+  makeQR($('#qrBig'),cardText(e),220);$('#qrName').textContent=e.name;$('#qrId').textContent=e.id+(e.position?' • '+e.position:'');
   $('#qrModal').classList.add('show');
 }
 $('#qrClose').onclick=()=>$('#qrModal').classList.remove('show');
 function printCards(list){
   const pa=$('#printArea');pa.innerHTML='<div class="cards"></div>';const wrap=pa.firstChild;
   list.forEach(e=>{const c=document.createElement('div');c.className='card';const q=document.createElement('div');c.appendChild(q);
-    c.insertAdjacentHTML('beforeend',`<div class="n">${esc(e.name)}</div><div class="i">${esc(e.id)}${e.position?' • '+esc(e.position):''}</div>`);
-    wrap.appendChild(c);makeQR(q,e.qr||e.id,140);});
+    c.insertAdjacentHTML('afterbegin','<img class="cl" src="logo.png" alt="">');
+    c.insertAdjacentHTML('beforeend',`<div class="n">${esc(e.name)}</div><div class="i">${esc(e.id)}${e.position?' • '+esc(e.position):''}</div>${e.employer?`<div class="e">${esc(e.employer)}</div>`:''}`);
+    wrap.appendChild(c);makeQR(q,cardText(e),150);});
   setTimeout(()=>window.print(),400);
 }
 $('#qrPrint').onclick=()=>qrCur&&printCards([qrCur]);
@@ -496,8 +687,8 @@ $('#dPrint').onclick=()=>{
   const [y,mo]=m.split('-').map(Number),days=new Date(y,mo,0).getDate();
   const label=new Date(y,mo-1,1).toLocaleString('en-US',{month:'long',year:'numeric'});
   const byEmp={};
-  employees.forEach(e=>byEmp[e.id]={name:e.name,position:e.position,rows:{}});
-  dtrRows.forEach(r=>{(byEmp[r.id]=byEmp[r.id]||{name:r.name,position:'',rows:{}}).rows[r.date]=r;});
+  employees.forEach(e=>byEmp[e.id]={name:e.name,position:e.position,employer:e.employer||'',rows:{}});
+  dtrRows.forEach(r=>{(byEmp[r.id]=byEmp[r.id]||{name:r.name,position:'',employer:'',rows:{}}).rows[r.date]=r;});
   let ids=Object.keys(byEmp).filter(id=>!sel||id===sel);
   if(!sel)ids=ids.filter(id=>Object.keys(byEmp[id].rows).length);
   if(!ids.length)return toast('No records to print');
@@ -508,7 +699,7 @@ $('#dPrint').onclick=()=>{
       const ds=`${m}-${String(d).padStart(2,'0')}`,r=e.rows[ds]||{},w=new Date(y,mo-1,d).getDay(),t=totalMin(r);tot+=t;
       body+=`<tr class="${w===0||w===6?'we':''}"><td>${d}</td><td>${wd[w]}</td><td>${esc(f12(r.timeIn))}</td><td>${esc(f12(r.timeOut))}</td><td>${hm(t)}</td></tr>`;
     }
-    return `<div class="dtr-page"><h3>DAILY TIME RECORD</h3><div class="sub">${esc(ORG)}</div>
+    return `<div class="dtr-page"><img class="dl" src="logo.png" alt=""><h3>DAILY TIME RECORD</h3><div class="sub">${esc(e.employer||ORG)}</div>
       <div class="info"><div><b>Name:</b> ${esc(e.name)}${e.position?' ('+esc(e.position)+')':''}</div><div><b>ID:</b> ${esc(id)}</div><div><b>Month:</b> ${esc(label)}</div></div>
       <table><thead><tr><th>Day</th><th></th><th>Time In</th><th>Time Out</th><th>Hours</th></tr></thead>
       <tbody>${body}<tr><td colspan="4" style="text-align:right"><b>TOTAL HOURS</b></td><td><b>${hm(tot)||'0:00'}</b></td></tr></tbody></table>
@@ -520,8 +711,12 @@ $('#dPrint').onclick=()=>{
 
 /* ---------- settings ---------- */
 $('#apiUrl').value=API_URL;$('#orgName').value=ORG;
-$('#saveUrl').onclick=()=>{API_URL=$('#apiUrl').value.trim()||DEFAULT_URL;localStorage.setItem('dtr_api',API_URL);toast('URL saved');testConn();loadEmployees();get('login').then(r=>backendOk=r.version>=2).catch(()=>backendOk=false);};
-$('#saveOrg').onclick=()=>{ORG=$('#orgName').value.trim();localStorage.setItem('dtr_org',ORG);toast('Saved');};
+$('#saveUrl').onclick=()=>{API_URL=$('#apiUrl').value.trim()||DEFAULT_URL;localStorage.setItem('dtr_api',API_URL);toast('URL saved');testConn();loadEmployees();get('login').then(r=>backendOk=r.version>=4).catch(()=>backendOk=false);};
+$('#saveOrg').onclick=async()=>{
+  ORG=$('#orgName').value.trim();localStorage.setItem('dtr_org',ORG);
+  try{await post('setOrg',{org:ORG});toast('Saved (also shown on profile pages)');}
+  catch(e){toast(e.message==='Unknown action'?'Saved on this phone only. Deploy the new Code.gs to show it on profiles.':e.message,4000);}
+};
 $('#testUrl').onclick=testConn;
 async function testConn(){
   const c=$('#conn');c.className='pill off';c.textContent='Testing…';
@@ -560,7 +755,9 @@ async function doLogin(pin,silent){
   PIN=pin;
   try{
     const r=await get('login');
-    ROLE=r.role;backendOk=r.version>=2;setMode('');localStorage.setItem('dtr_pin',PIN);
+    ROLE=r.role;backendOk=r.version>=4;setMode('');localStorage.setItem('dtr_pin',PIN);
+    if(r.org){ORG=r.org;localStorage.setItem('dtr_org',ORG);$('#orgName').value=ORG;}
+    else if(ORG&&ROLE==='admin'&&backendOk)post('setOrg',{org:ORG}).catch(()=>{}); // share this phone's saved name
     $('#login').classList.remove('show');
     $('#roleLbl').textContent=ROLE==='admin'?'Admin':'Scanner';
     document.querySelectorAll('.adm').forEach(b=>b.classList.toggle('hidden',ROLE!=='admin'));
@@ -584,8 +781,34 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 $('#installBtn').onclick=async()=>{if(deferredInstall){deferredInstall.prompt();deferredInstall=null;}$('#installBar').style.display='none';};
 $('#installX').onclick=()=>$('#installBar').style.display='none';
 
+/* ---------- public profile (card scanned with a phone camera) ---------- */
+async function showProfile(k){
+  document.body.classList.add('pmode');document.title='Employee Profile';
+  const card=$('#pCard');
+  try{
+    const u=new URL(API_URL);u.searchParams.set('action','profile');u.searchParams.set('k',k);
+    const j=await (await fetch(u)).json();
+    if(!j.ok){card.innerHTML='<div class="av" style="background:#dc2626">✕</div><div class="pn">Not a valid ID</div><div class="pp">This card is not linked to a current employee.</div><span class="badge bad">NOT VERIFIED</span>';return;}
+    const p=j.profile,docs=p.docs||[];
+    document.title=p.name;
+    card.innerHTML=`<div class="av" id="pAv">${esc(initials(p.name))}</div><div class="pn">${esc(p.name)}</div>${p.position?`<div class="pp">${esc(p.position)}</div>`:''}${p.employer?`<div class="pe">🏢 ${esc(p.employer)}</div>`:''}
+      <dl><dt>Employee ID</dt><dd>${esc(p.id)}</dd>${p.since?`<dt>Registered</dt><dd>${esc(new Date(p.since+'T00:00:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}))}</dd>`:''}</dl>
+      <span class="badge ok">✓ VERIFIED EMPLOYEE</span>
+      ${(p.links||[]).length?`<div class="links">${p.links.filter(l=>/^https?:\/\//i.test(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(l.type)}</a>`).join('')}</div>`:''}
+      ${p.emergency?`<div class="emg"><div class="h">🚨 IN CASE OF EMERGENCY, CONTACT</div><div class="n">${esc(p.emergency.name)}</div>${p.emergency.relation?`<div class="r">${esc(p.emergency.relation)}</div>`:''}${p.emergency.phone?`<a class="call" href="tel:${esc(p.emergency.phone.replace(/[^0-9+]/g,''))}">📞 Call ${esc(p.emergency.phone)}</a>`:''}</div>`:''}
+      ${docs.length?`<div class="gal">${docs.map((d,i)=>`<figure><img data-i="${i}" alt="${esc(d.title)}"><figcaption>${esc(d.title)}</figcaption></figure>`).join('')}</div>`:''}`;
+    if(p.photo)fileSrc(p.photo,k).then(s=>$('#pAv').innerHTML=`<img src="${s}" alt="${esc(p.name)}">`).catch(()=>{});
+    card.querySelectorAll('.gal img').forEach(img=>{
+      const d=docs[+img.dataset.i];
+      fileSrc(d.f,k).then(s=>{img.src=s;img.onclick=()=>viewImg(s,d.title);}).catch(()=>{});
+    });
+  }catch(e){card.innerHTML='<div class="pn">Cannot load profile</div><div class="pp">Check your internet connection and scan again.</div>';}
+}
+
 /* ---------- init ---------- */
-(async()=>{
+const PROFILE_KEY=new URLSearchParams(location.search).get('k');
+if(PROFILE_KEY){showProfile(PROFILE_KEY);}
+else (async()=>{
   if(PIN){await doLogin(PIN,true);}
   if(!ROLE){$('#login').classList.add('show');}
 })();
