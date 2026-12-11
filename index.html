@@ -382,12 +382,12 @@ function onScan(text){
   if(text===lastText&&now-lastTime<3000){lastTime=now;return;}
   if(busy||!$('#tab-scan').classList.contains('active'))return;
   if(!mode){if(now-hintAt>3000){hintAt=now;beep(false);toast('Tap TIME IN or TIME OUT first');}return;}
-  lastText=text;lastTime=now;processScan(text,mode);
+  lastText=text;lastTime=now;processScan(text,mode,false,'camera');
 }
 $('#manualBtn').onclick=()=>{
   const v=$('#manualId').value.trim();if(!v||busy)return;
   if(!mode)return toast('Tap TIME IN or TIME OUT first');
-  $('#manualId').value='';processScan(v,mode);
+  $('#manualId').value='';processScan(v,mode,false,'manual');
 };
 $('#manualId').addEventListener('keydown',e=>{if(e.key==='Enter')$('#manualBtn').click();});
 let popTimer=null;
@@ -409,12 +409,12 @@ function closeScanPopup(){
   busy=false; // scanning resumes only after the popup is closed
 }
 $('#scanOk').onclick=closeScanPopup;
-async function processScan(id,m,force){
+async function processScan(id,m,force,source){
   busy=true;const R=$('#result');R.className='';R.innerHTML='<span class="muted">Saving…</span>';
   $('#modeIn').disabled=$('#modeOut').disabled=true;
   try{
     if(!backendOk)throw new Error('Backend is outdated. Deploy the new Code.gs, then reopen the app.');
-    const r=await post('scan',{id,mode:m,force:!!force});
+    const r=await post('scan',{id,mode:m,force:!!force,source});
     R.className='ok';
     R.innerHTML=`<div class="nm">${esc(r.employee.name)}</div><div class="ac">${esc(r.label)} — ${esc(f12(r.time))}</div><div class="muted">${esc(r.employee.id)} • ${esc(r.date)}</div>`;
     beep(true);loadToday();
@@ -423,7 +423,7 @@ async function processScan(id,m,force){
     const d=e.data||{},name=(d.employee||{}).name;
     R.className='err';R.innerHTML=`<div class="nm">⚠ ${esc(e.message)}</div>`;beep(false);
     if(d.code==='dup'||d.code==='done') showScanPopup('dup',d.code==='dup'?'ALREADY TIMED IN':'ALREADY TIMED OUT',name,f12(d.at),'Nothing was changed.');
-    else if(d.code==='noin') showScanPopup('dup','NO TIME IN',name,'','No TIME IN today. Record TIME OUT anyway?',()=>processScan(id,'out',true));
+    else if(d.code==='noin') showScanPopup('dup','NO TIME IN',name,'','No TIME IN today. Record TIME OUT anyway?',()=>processScan(id,'out',true,source));
     else showScanPopup('err','NOT RECORDED','','',e.message);
   }
   $('#modeIn').disabled=$('#modeOut').disabled=false;
@@ -453,10 +453,21 @@ async function loadEmployees(){
     $('#dEmp').value=cur;
   }catch(e){toast('Cannot load employees: '+e.message,4000);}
 }
+async function postClaimingId(action,data,newId){
+  try{return await post(action,data);}
+  catch(e){
+    const d=e.data||{};if(d.code!=='oldcard')throw e;
+    const ok=confirm(`${newId} is still printed on ${d.other}'s OLD QR card (a card printed before ${d.other}'s number was changed).\n\n`+
+      `If you continue, ${d.other}'s old card stops working. ${d.other} must use their new card.\n\nGive ${newId} to this employee?`);
+    if(!ok)throw new Error('Not saved. '+newId+' was left on '+d.other+"'s old card.");
+    return await post(action,{...data,retireOldCard:true});
+  }
+}
 $('#addEmp').onclick=async()=>{
   const name=$('#eName').value.trim();if(!name)return toast('Enter a name');
   try{
-    const r=await post('addEmployee',{name,position:$('#ePos').value.trim(),employer:$('#eEmp').value.trim(),id:$('#eId').value.trim()});
+    const newId=$('#eId').value.trim();
+    const r=await postClaimingId('addEmployee',{name,position:$('#ePos').value.trim(),employer:$('#eEmp').value.trim(),id:newId},newId);
     toast('Added '+r.employee.name+' ('+r.employee.id+')');
     $('#eName').value=$('#ePos').value=$('#eId').value='';
     await loadEmployees();showQR(r.employee.id);
@@ -590,7 +601,7 @@ $('#edSave').onclick=async()=>{
   const btn=$('#edSave');btn.disabled=true;
   try{
     const emergency={name:$('#emName').value.trim(),relation:$('#emRel').value.trim(),phone:$('#emPhone').value.trim(),show:$('#emShow').checked};
-    const r=await post('editEmployee',{oldId:editId,id,name,position,employer:$('#edEmp').value.trim(),links:readLinks(),emergency});
+    const r=await postClaimingId('editEmployee',{oldId:editId,id,name,position,employer:$('#edEmp').value.trim(),links:readLinks(),emergency},id);
     const wasPicked=$('#dEmp').value===editId;
     $('#editModal').classList.remove('show');editId=null;
     toast('Saved '+r.employee.name+' ('+r.employee.id+')'+(r.dtrRowsUpdated?' • '+r.dtrRowsUpdated+' DTR record(s) updated':''),4000);

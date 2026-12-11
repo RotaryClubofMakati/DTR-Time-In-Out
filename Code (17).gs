@@ -24,7 +24,7 @@ const EMP_SHEET = 'Employees';
 const EMP_HEADERS = ['ID', 'Name', 'Position', 'Created', 'QR', 'Token', 'Links', 'Emergency', 'Employer'];
 const DTR_HEADERS = ['Date', 'EmpID', 'Name', 'TIME_IN', 'TIME_OUT'];
 const SLOT_LABELS = ['TIME IN', 'TIME OUT'];
-const VERSION = 7;// the app checks this so it never records with an outdated backend
+const VERSION = 8;// the app checks this so it never records with an outdated backend
 
 /* ---------- helpers ---------- */
 function json_(o) {
@@ -228,7 +228,7 @@ function doPost(e) {
         if (s_(body.deletePin) !== secret_('del')) throw new Error('Wrong delete password');
         return json_(deleteDTR_(body.date, body.id));
       case 'changePassword': needAdmin_(role); return json_(changePassword_(body));
-      case 'scan': return json_(scan_(body.id, body.mode, body.force === true));
+      case 'scan': return json_(scan_(body.id, body.mode, body.force === true, body.source));
       default: throw new Error('Unknown action');
     }
   } catch (err) {
@@ -406,19 +406,38 @@ function trash_(f) {
   try { DriveApp.getFileById(f).setTrashed(true); } catch (e) {} // already gone
 }
 
-// What the scanner read -> employee. Accepts a profile link (new cards), a plain code (old cards) or a typed ID.
-function findByScan_(list, text) {
+// What the scanner read -> employee.
+//  camera: a profile link (new cards) or the plain code on an old card
+//  manual: the employee's current ID typed by hand
+function findByScan_(list, text, source) {
   const m = text.match(/[?&]k=([A-Za-z0-9]+)/);
   if (m) return list.filter(function (x) { return x.token && x.token === m[1]; })[0];
   const key = text.toLowerCase();
-  return list.filter(function (x) { return x.qr.toLowerCase() === key; })[0] ||
-         list.filter(function (x) { return x.id.toLowerCase() === key; })[0];
+  const byId = function () { return list.filter(function (x) { return x.id.toLowerCase() === key; })[0]; };
+  const byCard = function () { return list.filter(function (x) { return x.qr.toLowerCase() === key; })[0]; };
+  if (source === 'camera') return byCard(); // a retired old card is never matched to someone else
+  if (source === 'manual') return byId() || byCard();
+  return byCard() || byId();
 }
 
-// true if the value is already someone's ID or QR code (skipIndex = the employee being edited)
-function codeTaken_(list, value, skipIndex) {
+// Is this ID free? Another employee's current ID always blocks it.
+// Another employee's OLD printed card (plain code) blocks it unless retireOldCard is true,
+// in which case that old card is retired and stops working (the person uses their new card).
+const RETIRED = '(retired)';
+function claimId_(list, value, skipIndex, retireOldCard) {
   const v = value.toLowerCase();
-  return list.some(function (x, i) { return i !== skipIndex && (x.id.toLowerCase() === v || x.qr.toLowerCase() === v); });
+  const holder = list.filter(function (x, i) { return i !== skipIndex && x.id.toLowerCase() === v; })[0];
+  if (holder) throw new Error(value + ' is already the ID of ' + holder.name + '. Change ' + holder.name + "'s ID first.");
+  const card = list.filter(function (x, i) { return i !== skipIndex && x.qr.toLowerCase() === v; })[0];
+  if (!card) return null;
+  if (!retireOldCard) return { ok: false, code: 'oldcard', other: card.name, error: value + " is still printed on " + card.name + "'s old QR card." };
+  const sh = empSheet_();
+  const data = sh.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (s_(data[i][0]) === card.id) { sh.getRange(i + 1, 5).setNumberFormat('@').setValue(RETIRED); break; }
+  }
+  card.qr = RETIRED;
+  return null;
 }
 
 function addEmployee_(b) {
@@ -439,7 +458,8 @@ function addEmployee_(b) {
       });
       id = 'EMP-' + ('0000' + (max + 1)).slice(-4);
     }
-    if (codeTaken_(list, id, -1)) throw new Error('ID already exists: ' + id);
+    const stop = claimId_(list, id, -1, b.retireOldCard === true);
+    if (stop) return stop;
     const sh = empSheet_();
     const row = sh.getLastRow() + 1;
     if (row > sh.getMaxRows()) sh.insertRowAfter(sh.getMaxRows());
@@ -465,7 +485,8 @@ function editEmployee_(b) {
     const idx = list.findIndex(function (x) { return x.id === oldId; });
     if (idx < 0) throw new Error('Employee not found: ' + oldId);
     const emp = list[idx];
-    if (codeTaken_(list, id, idx)) throw new Error('ID already used by another employee: ' + id);
+    const stop = claimId_(list, id, idx, b.retireOldCard === true);
+    if (stop) return stop;
 
     // Find the sheet row (blank rows are skipped by listEmployees_)
     const sh = empSheet_();
@@ -548,13 +569,13 @@ function getDTR_(month) {
 
 // mode = 'in' or 'out' (the button tapped on the phone). One TIME IN and one TIME OUT per day.
 // force = the operator confirmed a TIME OUT for someone who has no TIME IN.
-function scan_(id, mode, force) {
+function scan_(id, mode, force, source) {
   if (mode !== 'in' && mode !== 'out') return { ok: false, error: 'Please close and reopen the app to update it.' };
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
     id = s_(id);
-    const emp = findByScan_(listEmployees_(), id);
+    const emp = findByScan_(listEmployees_(), id, source);
     if (!emp) return { ok: false, error: 'Unknown QR code / employee not found' + (/^https?:/i.test(id) ? '' : ': ' + id) };
 
     const now = new Date();

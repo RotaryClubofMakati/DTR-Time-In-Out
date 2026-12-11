@@ -12,6 +12,11 @@ Admin > Employees > **Edit**. You can change the employee ID/number, name and po
 The printed QR card keeps working, because the code on the card does not change when you edit the ID.
 Past DTR records are updated to the new ID and name.
 
+**"…is still printed on [name]'s old QR card"**: cards printed before the profile-link update hold the old number.
+When you give that number to someone else, the app asks first. If you say OK, that person's OLD card stops
+working (it can't clock in the wrong person) and they use their new card. A number that is someone's
+current ID can't be reused until you change that person's ID first.
+
 ## Profile page (scan with any phone camera)
 New QR cards hold a link to this app's profile page. Any phone camera that scans the card opens the profile
 (company name, name, position, employee ID, date registered and a "Verified employee" badge). No PIN is needed,
